@@ -21,6 +21,7 @@ export interface Config {
 export interface Version {
   version: string
   plugins: string[]
+  ignore_local_proxy: boolean
 }
 
 export interface Gateway {

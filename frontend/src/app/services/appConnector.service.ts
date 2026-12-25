@@ -189,6 +189,15 @@ export class AppConnectorService {
     return this.version.version
   }
 
+  shouldIgnoreProxy (host: string): boolean {
+    if (!this.version.ignore_local_proxy) {
+      return false
+    }
+    const name = host.trim().toLowerCase()
+    return ['localhost', '::1', '[::1]'].includes(name) ||
+      (/^127(?:\.\d{1,3}){3}$/.test(name) && name.split('.').every(x => Number(x) <= 255))
+  }
+
   getDistURL (): string {
     return this.commonService.backendURL + '/app-dist'
   }

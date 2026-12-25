@@ -16,6 +16,7 @@ from urllib.parse import urlparse
 class AppVersion:
     version: str
     plugins: List[str]
+    ignore_local_proxy: bool = os.getenv("TABBY_IGNORE_LOCAL_PROXY", "").lower() == "true"
 
 
 class AppVersionSerializer(DataclassSerializer):

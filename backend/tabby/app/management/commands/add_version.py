@@ -71,6 +71,13 @@ class Command(BaseCommand):
                 rb"\1RSA-SHA\2'",
                 source,
             )
+            # Only intercept SSH connection setup, leaving profile settings intact.
+            patched = re.sub(
+                rb"(?m)^([ \t]*)if \((this\.profile\.options\.(?:socks|http)ProxyHost)\) \{(?=\s*this\.emitServiceMessage)",
+                rb"\1if (\2 && window.__connector__?.shouldIgnoreProxy?.(\2)) {"
+                rb" this.emitServiceMessage('Ignoring local proxy ' + \2); } else if (\2) {",
+                patched,
+            )
             if patched != source:
                 with open(bundle, "wb") as f:
                     f.write(patched)
