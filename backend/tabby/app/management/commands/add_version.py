@@ -1,5 +1,7 @@
 import fsspec
 import logging
+import os
+import re
 import requests
 import shutil
 import subprocess
@@ -59,6 +61,19 @@ class Command(BaseCommand):
                         shutil.move(
                             Path(extraction_tmp) / "package", plugin_final_target
                         )
+
+            # browserify-sign treats bare SHA-2 names as ECDSA.
+            bundle = os.path.join(tempdir, "tabby-ssh", "dist", "index.js")
+            with open(bundle, "rb") as f:
+                source = f.read()
+            patched = re.sub(
+                rb"(\.includes\('rsa-sha2-(256|512)'\)\)\s*\{\s*signatureAlgo = ')sha\2'",
+                rb"\1RSA-SHA\2'",
+                source,
+            )
+            if patched != source:
+                with open(bundle, "wb") as f:
+                    f.write(patched)
 
             if fs.exists(target):
                 fs.rm(target, recursive=True)
